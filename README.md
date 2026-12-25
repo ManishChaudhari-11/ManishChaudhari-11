@@ -2,20 +2,22 @@
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/hero-dark-mobile.svg">
   <source media="(max-width: 600px)" srcset="assets/hero-light-mobile.svg">
   <source media="(prefers-color-scheme: dark)" srcset="assets/hero-dark.svg">
-  <img src="assets/hero-light.svg" width="100%" alt="Manish Chaudhari. AI engineer. I build agents and RAG systems that run in production. Five kites, one for each system below, fly from a single spool.">
+  <img src="assets/hero-light.svg" width="100%" alt="Manish Chaudhari. AI engineer. I build agents and RAG systems that run in production. A Warli painting of dancers moving in a spiral around a musician, passing a yellow dot from hand to hand.">
 </picture>
 <br><br>
 
-I'm a software development engineer and technical lead in Ahmedabad, India, a city known for its kite festival. For 3.5+ years I've taken AI systems from first client call to production, in healthcare, recruitment, industrial sales and content.
+I'm from Maharashtra, and I work in Ahmedabad as a software development engineer and technical lead. For 3.5+ years I've taken AI systems from first client call to production, in healthcare, recruitment, industrial sales and content.
+
+The dance above is the tarpa, drawn in the style of Maharashtra's Warli painting. Everyone moves in one chain and follows one musician. I build teams of AI agents the same way.
 
 **[Message me on LinkedIn](https://www.linkedin.com/in/manish-chaudhari-ai)**
 
-## Pick a kite
+## Follow the yellow dot
 
-Each one is a system I've built at work. Open it to see how it works.
+It's the message moving through a system. Each question opens one I've built at work.
 
 <details open>
-<summary><img src="assets/kite-interviews.svg" width="34" align="middle" alt=""> <b>How do you run 250 interviews at once?</b></summary>
+<summary><img src="assets/icon-interviews.svg" width="40" align="middle" alt=""> <b>How do you run 250 interviews at once?</b></summary>
 <br>
 
 An AI recruitment and interview platform. I'm the lead developer, working with a cross-functional team of 12+.
@@ -34,7 +36,7 @@ Built with LangGraph, FastAPI, React, PostgreSQL, Redis, WebSockets, AWS, Docker
 </details>
 
 <details>
-<summary><img src="assets/kite-sales.svg" width="34" align="middle" alt=""> <b>How do you stop a sales agent from guessing?</b></summary>
+<summary><img src="assets/icon-sales.svg" width="40" align="middle" alt=""> <b>How do you stop a sales agent from guessing?</b></summary>
 <br>
 
 A multilingual agent that helps buyers choose from an industrial catalog of 1,500+ products.
@@ -53,7 +55,7 @@ Built with SQL agents, tool calling, RAG, semantic chunking, FastAPI, PostgreSQL
 </details>
 
 <details>
-<summary><img src="assets/kite-agents.svg" width="34" align="middle" alt=""> <b>Can a team of agents ship code overnight?</b></summary>
+<summary><img src="assets/icon-agents.svg" width="40" align="middle" alt=""> <b>Can a team of agents ship code overnight?</b></summary>
 <br>
 
 A scheduled system of seven specialized agents that works through queued development tasks.
@@ -72,7 +74,7 @@ Built with Microsoft Agent Framework, multi-agent orchestration, tool calling, G
 </details>
 
 <details>
-<summary><img src="assets/kite-clinical.svg" width="34" align="middle" alt=""> <b>How do you chat with medical records safely?</b></summary>
+<summary><img src="assets/icon-clinical.svg" width="40" align="middle" alt=""> <b>How do you chat with medical records safely?</b></summary>
 <br>
 
 A document pipeline and chat platform for healthcare, with separate portals for doctors and patients.
@@ -91,7 +93,7 @@ Built with RAG, SuryaOCR, GLiNER, FHIR/HL7, FastAPI, PostgreSQL, Ollama.
 </details>
 
 <details>
-<summary><img src="assets/kite-content.svg" width="34" align="middle" alt=""> <b>How do you go from 2 days to 30 drafts a day?</b></summary>
+<summary><img src="assets/icon-content.svg" width="40" align="middle" alt=""> <b>How do you go from 2 days to 30 drafts a day?</b></summary>
 <br>
 
 An article system that follows trends, writes drafts and publishes on a schedule.
@@ -140,3 +142,5 @@ Built with n8n, OpenAI, Playwright, FastAPI, Storyblok, Notion API, Docker.
 Awards at work: Client Delight (August and March 2026) and Performance Excellence (December 2025 and August 2024).
 
 </details>
+
+<sub>The artwork is inspired by Warli painting, a living tradition of the Warli community. It is drawn in code: [see how](scripts/build_assets.py).</sub>
