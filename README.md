@@ -15,16 +15,15 @@ I'm from Maharashtra, and I work in Ahmedabad as a software development engineer
 
 ## Systems I've built
 
-Pick a question. Four agents draw the answer for you.
+Pick a question. Each one opens a diagram of the system.
 
 <details open>
-<summary><picture>
+<summary><sup><sup><sup><sup><sup><sup><sup><sup><picture>
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/ask-interviews-dark-mobile.svg">
   <source media="(max-width: 600px)" srcset="assets/ask-interviews-light-mobile.svg">
   <source media="(prefers-color-scheme: dark)" srcset="assets/ask-interviews-dark.svg">
-  <img src="assets/ask-interviews-light.svg" width="96%" alt="How do you run 250 interviews at once?">
-</picture></summary>
-<br>
+  <img src="assets/ask-interviews-light.svg" width="100%" alt="How do you run 250 interviews at once?">
+</picture></sup></sup></sup></sup></sup></sup></sup></sup></summary>
 
 An AI recruitment and interview platform. I'm the lead developer, working with a cross-functional team of 12+.
 
@@ -45,13 +44,12 @@ Built with LangGraph, FastAPI, React, PostgreSQL, Redis, WebSockets, AWS, Docker
 </details>
 
 <details>
-<summary><picture>
+<summary><sup><sup><sup><sup><sup><sup><sup><sup><picture>
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/ask-sales-dark-mobile.svg">
   <source media="(max-width: 600px)" srcset="assets/ask-sales-light-mobile.svg">
   <source media="(prefers-color-scheme: dark)" srcset="assets/ask-sales-dark.svg">
-  <img src="assets/ask-sales-light.svg" width="96%" alt="How do you stop a sales agent guessing?">
-</picture></summary>
-<br>
+  <img src="assets/ask-sales-light.svg" width="100%" alt="How do you stop a sales agent guessing?">
+</picture></sup></sup></sup></sup></sup></sup></sup></sup></summary>
 
 A multilingual agent that helps buyers choose from an industrial catalog of 1,500+ products.
 
@@ -72,13 +70,12 @@ Built with SQL agents, tool calling, RAG, semantic chunking, FastAPI, PostgreSQL
 </details>
 
 <details>
-<summary><picture>
+<summary><sup><sup><sup><sup><sup><sup><sup><sup><picture>
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/ask-agents-dark-mobile.svg">
   <source media="(max-width: 600px)" srcset="assets/ask-agents-light-mobile.svg">
   <source media="(prefers-color-scheme: dark)" srcset="assets/ask-agents-dark.svg">
-  <img src="assets/ask-agents-light.svg" width="96%" alt="Can a team of agents code overnight?">
-</picture></summary>
-<br>
+  <img src="assets/ask-agents-light.svg" width="100%" alt="Can a team of agents code overnight?">
+</picture></sup></sup></sup></sup></sup></sup></sup></sup></summary>
 
 A scheduled system of seven specialized agents that works through queued development tasks.
 
@@ -99,13 +96,12 @@ Built with Microsoft Agent Framework, multi-agent orchestration, tool calling, G
 </details>
 
 <details>
-<summary><picture>
+<summary><sup><sup><sup><sup><sup><sup><sup><sup><picture>
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/ask-clinical-dark-mobile.svg">
   <source media="(max-width: 600px)" srcset="assets/ask-clinical-light-mobile.svg">
   <source media="(prefers-color-scheme: dark)" srcset="assets/ask-clinical-dark.svg">
-  <img src="assets/ask-clinical-light.svg" width="96%" alt="How do you chat with medical records safely?">
-</picture></summary>
-<br>
+  <img src="assets/ask-clinical-light.svg" width="100%" alt="How do you chat with medical records safely?">
+</picture></sup></sup></sup></sup></sup></sup></sup></sup></summary>
 
 A document pipeline and chat platform for healthcare, with separate portals for doctors and patients.
 
@@ -118,7 +114,7 @@ A document pipeline and chat platform for healthcare, with separate portals for 
 <br><br>
 
 - It processes **100–150 documents a day**, each between 1 and 300 pages.
-- Personal and health details are detected and redacted before indexing, with 80–90% coverage.
+- Personal and health details are detected and redacted before anything is indexed.
 - Search is locked to one patient at a time, so one patient's records stay out of another's chat.
 
 Built with RAG, SuryaOCR, GLiNER, FHIR/HL7, FastAPI, PostgreSQL, Ollama.
@@ -126,13 +122,12 @@ Built with RAG, SuryaOCR, GLiNER, FHIR/HL7, FastAPI, PostgreSQL, Ollama.
 </details>
 
 <details>
-<summary><picture>
+<summary><sup><sup><sup><sup><sup><sup><sup><sup><picture>
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/ask-content-dark-mobile.svg">
   <source media="(max-width: 600px)" srcset="assets/ask-content-light-mobile.svg">
   <source media="(prefers-color-scheme: dark)" srcset="assets/ask-content-dark.svg">
-  <img src="assets/ask-content-light.svg" width="96%" alt="How do you go from 2 days to 30 drafts a day?">
-</picture></summary>
-<br>
+  <img src="assets/ask-content-light.svg" width="100%" alt="How do you go from 2 days to 30 drafts a day?">
+</picture></sup></sup></sup></sup></sup></sup></sup></sup></summary>
 
 An article system that follows trends, writes drafts and publishes on a schedule.
 

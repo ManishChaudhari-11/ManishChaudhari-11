@@ -21,7 +21,7 @@ SYSTEMS = {
                    facts=[("7", "agents, each with one job"), ("1", "branch for every task")]),
     "clinical": dict(icon="shield-check", ask="How do you chat with medical records safely?", at=(1.75, .85),
                      nodes=[("files", "Files arrive"), ("scan", "Read scans"), ("eye-slash", "Hide names"), ("stack", "Index"), ("lock-key", "One patient")],
-                     facts=[("100–150", "documents a day"), ("80–90%", "of details redacted")]),
+                     facts=[("100–150", "documents a day"), ("1", "patient in each chat")]),
     "content": dict(icon="pen-nib", ask="How do you go from 2 days to 30 drafts a day?", at=(.85, 1.75),
                     nodes=[("trend-up", "Find trends"), ("pen-nib", "Draft"), ("gauge", "Score SEO"), ("user-check", "A person approves"), ("globe-hemisphere-west", "Publish")],
                     facts=[("30+", "drafts a day"), ("2 days", "per article before")]),
@@ -83,22 +83,20 @@ def picture(href, w, h, extra=""):
     return f'<image {extra} href="{href}" width="{w}" height="{h}" preserveAspectRatio="none"/>'
 
 
-def develop(sheet, card, begin, strips=6):
-    """The drawing turns to glass from left to right, then the light behind it keeps moving."""
+def develop(sheet, card, begin, strips=6, under=""):
+    """The drawing turns to glass from left to right and stays. Only the light behind it keeps moving."""
     first, done = card.shots((0, .34, .67))
     w, h = card.w, card.h
-    out = picture(first, w, h)
+    out = picture(first, w, h) + under
     defs = picture(done[0], w, h, 'id="g"')
     glassy = ""
     for i in range(strips):
         x = w * i / strips
         defs += f'<clipPath id="s{i}"><rect x="{n(x)}" width="{n(w/strips+.6)}" height="{h}"/></clipPath>'
         glassy += sheet.show(f'<use href="#g" clip-path="url(#s{i})"/>', begin + i * .16, .9)
-    hold = (sheet.T - .7 - begin - 2) / 3
+    sheet.css.append(f".light{{animation:light 24s ease-in-out {n(begin + 2 - sheet.start)}s infinite}}@keyframes light{{0%,100%{{opacity:0}}35%,65%{{opacity:1}}}}")
     for i, d in enumerate(done[1:]):
-        at = begin + 2 + hold * i
-        r = sheet.rule([(0, "opacity:0"), (at, "opacity:0"), (at + hold, "opacity:1"), (sheet.T - .7, "opacity:1"), (sheet.T - .2, "opacity:0"), (sheet.T, "opacity:0")], "ease-in-out")
-        glassy += picture(d, w, h, f'class="{r}" opacity="0"')
+        glassy += picture(d, w, h, f'class="light" style="animation-delay:{n(begin + 2 - sheet.start + i * 6)}s" opacity="0"')
     return f"<defs>{defs}</defs>" + out + glassy
 
 
@@ -112,7 +110,7 @@ def name(kind, theme, mobile):
 
 def hero(theme, mobile):
     w, h = (640, 816) if mobile else (1280, 680)
-    s, c, ink = Sheet(w, h, 16, 2.0, 34, 1.5 if mobile else 1.15, theme), Card(theme, w, h, (.0, .0)), INK[theme]
+    s, c, ink = Sheet(w, h, 9, 1.2, 34, 1.5 if mobile else 1.15, theme), Card(theme, w, h, (.0, .0)), INK[theme]
     size, left, b1, b2 = (128, 36, 178, 300) if mobile else (252, 64, 240, 456)
     size = min(size, size * (w - left * 2) / width("Chaudhari", size, 800, -.03))
     glyphs = letters("Manish", left, b1, size, 800, -.03) + letters("Chaudhari", left, b2, size, 800, -.03)
@@ -121,7 +119,7 @@ def hero(theme, mobile):
     say = ["AI engineer. I build agents", "and RAG systems that run", "in production."] if mobile else ["AI engineer. I build agents and", "RAG systems that run in production."]
     f = 34 if mobile else 30
     px, py, pw, ph = (28, 356, 584, 180) if mobile else (56, 526, 590, 118)
-    c.pane(px, py, pw, ph, 44, True)
+    c.pane(px, py, pw, ph, 44)
     # a dock with one app per system
     t, gap = (88, 104) if mobile else (76, 90)
     dw, dh = gap * 5 + 22, t + 34
@@ -134,9 +132,10 @@ def hero(theme, mobile):
         apps += flat(icon(sy["icon"], x, y, t * .56), ink)
     jobs = {a: [x for i, g in enumerate(glyphs) if i % 4 == a for x in g] for a in range(4)}
     rest = [(46, 556), (190, 582), (342, 556), (478, 582)] if mobile else [(905, 92), (1062, 128), (932, 186), (1094, 214)]
-    art, cur = s.draft(jobs, .35, 5.4, 6.2, ink if theme == "light" else "#fff", rest, leave=9.4)
+    art, cur = s.draft(jobs, .35, 3.8, 4.4, ink if theme == "light" else "#fff", rest, leave=7.4)
     words = "".join(text(l, px + 34, py + (ph - len(say) * f * 1.3) / 2 + f * (1.0 + i * 1.3), f, ink) for i, l in enumerate(say))
-    s.write(name("hero", theme, mobile), develop(s, c, 6.2) + s.show(words + apps, 7.4) + art + cur, "Four agents draw the name Manish Chaudhari, and it turns to glass")
+    ghost = flat([x for g in glyphs for x in g], ink, 'opacity=".16"')
+    s.write(name("hero", theme, mobile), develop(s, c, 4.4, under=ghost) + words + s.show(apps, 5.4) + art + cur, "Four agents draw the name Manish Chaudhari, and it turns to glass")
 
 
 def system(key, theme, mobile):
@@ -151,7 +150,7 @@ def system(key, theme, mobile):
     else:
         h, t = 600, 104 if m > 5 else 132
         spots = [(44 + 1192 / m * (i + .5), 168) for i in range(m)]
-    s, c = Sheet(w, h, 13, 1.4, 34, 1.5 if mobile else 1.15, theme), Card(theme, w, h, sy["at"])
+    s, c = Sheet(w, h, 7, 1.0, 34, 1.5 if mobile else 1.15, theme), Card(theme, w, h, sy["at"])
     c.pane(20, 20, w - 40, h - 40, 40, tint=.10 if c.dark else .34, blur=14)
     line = "#fff" if c.dark else ink
     jobs, icons, labels, wires = {a: [] for a in range(4)}, "", "", ""
@@ -220,7 +219,7 @@ def ask(key, theme, mobile):
     body += "".join(text(p, 24 + t + 26, h / 2 + size * .34 + (i - (len(parts) - 1) / 2) * size * 1.2, size, ink, 700) for i, p in enumerate(parts))
     x, y = w - 58, h / 2
     body += f'<path d="M{x-11} {y-6}L{x} {y+6}L{x+11} {y-6}" fill="none" stroke="{ink}" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>'
-    still(f"ask-{key}", theme, mobile, c, body, sy["ask"])
+    still(f"ask-{key}", theme, mobile, c, body, sy["ask"], 6)  # nearly square, so it covers the browser's own triangle
 
 
 def button(theme, mobile):

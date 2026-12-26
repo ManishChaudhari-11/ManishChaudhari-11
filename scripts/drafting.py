@@ -110,7 +110,7 @@ def box(x, y, w, h, r):
 
 
 class Sheet:
-    """A looping drawing. Its resting state is the finished picture."""
+    """A drawing that plays once and stays. Its resting state is the finished picture."""
 
     def __init__(self, w, h, length, start=0.0, radius=28, tag=1.0, theme="dark"):
         self.theme = theme
@@ -121,12 +121,13 @@ class Sheet:
         self.k += 1
         name = f"k{self.k}"
         steps = "".join(f"{max(0, min(100, t / self.T * 100)):.4g}%{{{c}}}" for t, c in frames)
-        self.css.append(f".{name}{{animation:{name} {self.T}s {ease} -{self.start}s infinite}}@keyframes {name}{{{steps}}}")
+        self.css.append(f".{name}{{animation:{name} {self.T}s {ease} -{self.start}s both}}@keyframes {name}{{{steps}}}")
         return name
 
     def show(self, body, at, fade=.6, until=None, out=.5):
-        end = until if until is not None else self.T - .7
-        r = self.rule([(0, "opacity:0"), (at, "opacity:0;animation-timing-function:cubic-bezier(.3,0,.2,1)"), (at + fade, "opacity:1"), (end, "opacity:1"), (end + out, "opacity:0"), (self.T, "opacity:0")])
+        frames = [(0, "opacity:0"), (at, "opacity:0;animation-timing-function:cubic-bezier(.3,0,.2,1)"), (at + fade, "opacity:1")]
+        frames += [(self.T, "opacity:1")] if until is None else [(until, "opacity:1"), (until + out, "opacity:0"), (self.T, "opacity:0")]
+        r = self.rule(frames)
         return f'<g class="{r}"' + (' opacity="0"' if until is not None else "") + f">{body}</g>"
 
     def draft(self, jobs, begin, span, gone, line="#fff", rest=None, leave=None, points=True):
