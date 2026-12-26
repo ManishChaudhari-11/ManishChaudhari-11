@@ -1,6 +1,6 @@
 """Physically inspired glass, rendered with numpy.
 
-A colorful field sits behind every picture. Each piece of glass bends that field near its
+A quiet field sits behind every picture. Each piece of glass bends that field near its
 edges, blurs it inside, splits it slightly into colors, and catches light along its rim.
 """
 import base64
@@ -17,9 +17,10 @@ def hexes(*colors):
     return np.array([[int(c[i:i + 2], 16) / 255 for i in (1, 3, 5)] for c in colors], np.float32)
 
 
+# shadow, body, silver, and the one accent, which only tints a few folds
 FIELD = {
-    "dark": hexes("#2238F0", "#7A25F0", "#E0248C", "#FF5A3C", "#FF8A4A", "#12B8A6", "#1080F5", "#2238F0"),
-    "light": hexes("#5B93FF", "#A57BFF", "#FF7DB6", "#FF9C7C", "#FFC46E", "#5FDCC8", "#5DB8FF", "#5B93FF"),
+    "dark": hexes("#090B0F", "#1B1F27", "#5A6473", "#2F5FA8"),
+    "light": hexes("#C3CAD5", "#E4E8EE", "#FFFFFF", "#A9C4EE"),
 }
 
 
@@ -29,7 +30,7 @@ def smooth(a, b, x):
 
 
 def field(theme, w, h, phase=0.0, at=(0.0, 0.0)):
-    """Overlapping sheets of colored light. `at` picks a different part of the same endless sheet."""
+    """Overlapping sheets of graphite or silver. `at` picks a different part of the same endless sheet."""
     y, x = np.mgrid[0:round(h * S), 0:round(w * S)].astype(np.float32)
     x, y = x / S / 900 + at[0], y / S / 900 + at[1]
     t = 2 * np.pi * phase
@@ -38,18 +39,13 @@ def field(theme, w, h, phase=0.0, at=(0.0, 0.0)):
     run = 1.25 * u + 1.9 * v + .05 * np.sin(t)
     part = run % 1
     edge = np.clip(part * 90, 0, 1) * np.clip((1 - part) * 14, 0, 1) ** .5
-    hue = (.36 * u + .30 * v + .16 * np.floor(run) + .10 * part + .02) % 1 * 7
-    i = np.minimum(hue.astype(int), 6)
-    f = smooth(0, 1, hue - i)[..., None]
-    pal = FIELD[theme]
-    col = pal[i] * (1 - f) + pal[i + 1] * f
-    if theme == "dark":
-        shade = .34 + .66 * (part ** 1.3) * edge + .10 * (1 - edge)
-        col = col + .16 * (part ** 6 * edge)[..., None]
-    else:
-        shade = .90 + .10 * part * edge
-        col = col + .42 * (part ** 3 * edge)[..., None] * (1 - col)
-    out = np.clip(col * shade[..., None], 0, 1)
+    lit = (part ** 1.7 * edge)[..., None]
+    shadow, body, silver, accent = FIELD[theme]
+    where = smooth(.62, 1.0, .5 + .5 * np.sin(1.5 * u - 1.1 * v + 2.2))[..., None]
+    crest = silver * (1 - .55 * where) + accent * .55 * where
+    col = shadow + (body - shadow) * np.clip(lit * 2.2, 0, 1)
+    col = col + (crest - col) * lit ** 1.6 * (.80 if theme == "dark" else .95)
+    out = np.clip(col, 0, 1)
     return np.stack([nd.gaussian_filter(out[..., c], .6 * S) for c in range(3)], -1)
 
 
@@ -81,7 +77,7 @@ def outline_distance(w, h, contours):
     return d.astype(np.float32)
 
 
-def glass(img, d, band=22, bend=26, blur=9, tint=.12, white=1.0, rim=1.0, shadow=.35, lift=14, theme="dark", split=.10, soften=0.0):
+def glass(img, d, band=22, bend=26, blur=9, tint=.12, white=1.0, rim=1.0, shadow=.35, lift=14, theme="dark", split=.05, soften=0.0):
     """Lay one piece of glass, given by its inside distance, on top of a picture."""
     d = d if not soften else nd.gaussian_filter(d, soften * S)
     a = np.clip(d * S + .5, 0, 1)

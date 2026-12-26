@@ -1,4 +1,4 @@
-"""Draws every picture on the profile page: glass cards on colored light, drafted by four agents."""
+"""Draws every picture on the profile page: glass cards on graphite and silver, drafted by four agents."""
 import os
 import sys
 from multiprocessing import Pool
@@ -7,8 +7,7 @@ from drafting import *
 from glass import *
 
 OUT = Path(os.environ.get("OUT", HERE.parent / "assets"))
-INK = {"dark": "#FFFFFF", "light": "#12142B"}
-SOFT = {"dark": "#FFFFFF", "light": "#12142B"}
+INK = {"dark": "#FFFFFF", "light": "#14171D"}
 
 SYSTEMS = {
     "interviews": dict(icon="microphone", ask="How do you run 250 interviews at once?", at=(0, 0),
@@ -24,10 +23,10 @@ SYSTEMS = {
                      nodes=[("files", "Files arrive"), ("scan", "Read scans"), ("eye-slash", "Hide names"), ("stack", "Index"), ("lock-key", "One patient")],
                      facts=[("100–150", "documents a day"), ("80–90%", "of details redacted")]),
     "content": dict(icon="pen-nib", ask="How do you go from 2 days to 30 drafts a day?", at=(.85, 1.75),
-                    nodes=[("trend-up", "Find trends"), ("pen-nib", "Draft"), ("gauge", "Score SEO"), ("user-check", "You approve"), ("globe-hemisphere-west", "Publish")],
+                    nodes=[("trend-up", "Find trends"), ("pen-nib", "Draft"), ("gauge", "Score SEO"), ("user-check", "A person approves"), ("globe-hemisphere-west", "Publish")],
                     facts=[("30+", "drafts a day"), ("2 days", "per article before")]),
 }
-SYSTEMS["content"]["nodes"][3] = ("user-check", "A person approves")
+
 SKILLS = [("Agents", "LangGraph, LangChain, Microsoft Agent Framework, CrewAI, MCP"), ("Models", "OpenAI, Claude, Gemini, Ollama, Hugging Face, LoRA"),
           ("Memory", "pgvector, Pinecone, Chroma, FAISS, PostgreSQL, Redis"), ("Quality", "RAGAS, Langfuse, Golden test sets, Drift detection"),
           ("Apps", "Python, FastAPI, Django, Flask, React, TypeScript, Java, Spring Boot"), ("Cloud", "AWS, Azure, Docker, GitLab CI/CD, n8n, Prefect")]
@@ -113,12 +112,12 @@ def name(kind, theme, mobile):
 
 def hero(theme, mobile):
     w, h = (640, 816) if mobile else (1280, 680)
-    s, c, ink = Sheet(w, h, 16, 2.0, 34, 1.5 if mobile else 1.15), Card(theme, w, h, (.0, .0)), INK[theme]
+    s, c, ink = Sheet(w, h, 16, 2.0, 34, 1.5 if mobile else 1.15, theme), Card(theme, w, h, (.0, .0)), INK[theme]
     size, left, b1, b2 = (128, 36, 178, 300) if mobile else (252, 64, 240, 456)
     size = min(size, size * (w - left * 2) / width("Chaudhari", size, 800, -.03))
     glyphs = letters("Manish", left, b1, size, 800, -.03) + letters("Chaudhari", left, b2, size, 800, -.03)
     k = size / 252
-    c.cut([x for g in glyphs for x in g], tint=(.34 if mobile else .27) if c.dark else .48, band=19 * k, bend=30 * k, blur=2.5 * k, shadow=.5, lift=12 * k, rim=1.25, soften=1.6 * k)
+    c.cut([x for g in glyphs for x in g], tint=(.36 if mobile else .30) if c.dark else .74, white=1.0 if c.dark else .12, band=19 * k, bend=30 * k, blur=2.5 * k, shadow=.5, lift=12 * k, rim=1.25, soften=1.6 * k)
     say = ["AI engineer. I build agents", "and RAG systems that run", "in production."] if mobile else ["AI engineer. I build agents and", "RAG systems that run in production."]
     f = 34 if mobile else 30
     px, py, pw, ph = (28, 356, 584, 180) if mobile else (56, 526, 590, 118)
@@ -135,7 +134,7 @@ def hero(theme, mobile):
         apps += flat(icon(sy["icon"], x, y, t * .56), ink)
     jobs = {a: [x for i, g in enumerate(glyphs) if i % 4 == a for x in g] for a in range(4)}
     rest = [(46, 556), (190, 582), (342, 556), (478, 582)] if mobile else [(905, 92), (1062, 128), (932, 186), (1094, 214)]
-    art, cur = s.draft(jobs, .35, 5.4, 6.2, ink if theme == "light" else "#fff", rest)
+    art, cur = s.draft(jobs, .35, 5.4, 6.2, ink if theme == "light" else "#fff", rest, leave=9.4)
     words = "".join(text(l, px + 34, py + (ph - len(say) * f * 1.3) / 2 + f * (1.0 + i * 1.3), f, ink) for i, l in enumerate(say))
     s.write(name("hero", theme, mobile), develop(s, c, 6.2) + s.show(words + apps, 7.4) + art + cur, "Four agents draw the name Manish Chaudhari, and it turns to glass")
 
@@ -152,11 +151,10 @@ def system(key, theme, mobile):
     else:
         h, t = 600, 104 if m > 5 else 132
         spots = [(44 + 1192 / m * (i + .5), 168) for i in range(m)]
-    s, c = Sheet(w, h, 13, 1.4, 34, 1.5 if mobile else 1.15), Card(theme, w, h, sy["at"])
+    s, c = Sheet(w, h, 13, 1.4, 34, 1.5 if mobile else 1.15, theme), Card(theme, w, h, sy["at"])
     c.pane(20, 20, w - 40, h - 40, 40, tint=.10 if c.dark else .34, blur=14)
     line = "#fff" if c.dark else ink
     jobs, icons, labels, wires = {a: [] for a in range(4)}, "", "", ""
-    tint = [ink for _ in AGENTS]
     for i, ((x, y), (ic, label)) in enumerate(zip(spots, nodes)):
         stack = key == "interviews" and i == 2 and not mobile
         for q in ((-1, 0, 1) if stack else (0,)):
@@ -182,10 +180,8 @@ def system(key, theme, mobile):
                     ways.append(f"M{n(x0+a)} {n(ya)}C{n((x0+x)/2)} {n(ya)} {n((x0+x)/2)} {n(yb)} {n(x-b)} {n(yb)}")
             else:
                 ways = [f"M{n(x0+half)} {n(y)}H{n(x-half)}"]
-            if key == "sales" and i == 1:
-                back = f"M{n(x-t/2)} {n(y+26)}H{n(x+t/2)}" if False else ""
             for q, d in enumerate(ways):
-                wires += f'<path d="{d}" fill="none" stroke="{ink}" stroke-opacity=".38" stroke-width="3"/><path class="run" style="animation-delay:-{(i*.45+q*.6)%2.2:.2f}s" pathLength="100" d="{d}" fill="none" stroke="{ink}" stroke-width="{11 if mobile else 10}" stroke-linecap="round" stroke-dasharray=".01 200"/>'
+                wires += f'<path d="{d}" fill="none" stroke="{ink}" stroke-opacity=".38" stroke-width="3"/><path class="run" style="animation-delay:-{(i*.45+q*.6)%3.4:.2f}s" pathLength="100" d="{d}" fill="none" stroke="{ACCENT[theme]}" stroke-width="{10 if mobile else 8}" stroke-linecap="round" stroke-dasharray=".01 200"/>'
     figures = ""
     for i, (big, small) in enumerate(facts):
         if mobile:
@@ -201,7 +197,7 @@ def system(key, theme, mobile):
             x, y, fh = 48 + i * (fw + gap), 362, 188
             c.pane(x, y, fw, fh, 34)
             figures += text(big, x + 34, y + 98, 80, ink, 800, track=-.03) + text(small, x + 36, y + 148, 29, ink)
-    s.css.append(".run{animation:run 2.2s cubic-bezier(.5,0,.5,1) infinite}@keyframes run{0%{stroke-dashoffset:0;opacity:0}15%{opacity:1}85%{opacity:1}100%{stroke-dashoffset:-100;opacity:0}}")
+    s.css.append(".run{animation:run 3.4s cubic-bezier(.5,0,.5,1) infinite}@keyframes run{0%{stroke-dashoffset:0;opacity:0}15%{opacity:1}85%{opacity:1}100%{stroke-dashoffset:-100;opacity:0}}")
     art, cur = s.draft(jobs, .3, 3.6, 4.2, line, leave=5.4)
     s.write(name(key, theme, mobile), develop(s, c, 4.2) + s.show(wires, 5.4) + s.show(icons, 4.8) + s.show(labels, 5.0) + figures + art + cur, sy["ask"])
 
@@ -245,7 +241,7 @@ def project(kind, theme, mobile):
     w = 640 if mobile else 1280
     size = 32 if mobile else 30
     t = 116 if mobile else 168
-    room = w - 104 if mobile else w - t - 130
+    room = w - 104 if mobile else w - t - 170
     parts = lines_of(about, size, room)
     h = 212 + len(parts) * 44 + 100 if mobile else 288
     c = Card(theme, w, h, at)

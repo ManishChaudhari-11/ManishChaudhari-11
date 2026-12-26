@@ -13,7 +13,8 @@ from fontTools.svgLib.path import parse_path
 from fontTools.ttLib import TTFont
 
 HERE = Path(__file__).resolve().parent
-AGENTS = [("Planner", "#4C86FF"), ("Writer", "#FF4F93"), ("Critic", "#FFB42E"), ("Editor", "#1FCB9A")]
+AGENTS = ["Planner", "Writer", "Critic", "Editor"]
+ACCENT = {"dark": "#8DB8FF", "light": "#1E5BC6"}
 
 
 def n(v):
@@ -111,7 +112,8 @@ def box(x, y, w, h, r):
 class Sheet:
     """A looping drawing. Its resting state is the finished picture."""
 
-    def __init__(self, w, h, length, start=0.0, radius=28, tag=1.0):
+    def __init__(self, w, h, length, start=0.0, radius=28, tag=1.0, theme="dark"):
+        self.theme = theme
         self.w, self.h, self.T, self.start, self.radius, self.tag = w, h, length, start, radius, tag
         self.css, self.k = [], 0
 
@@ -133,7 +135,7 @@ class Sheet:
         for a, own in jobs.items():
             if not own:
                 continue
-            name, ink = AGENTS[a]
+            name, ink = AGENTS[a], ACCENT[self.theme]
             size = [sum(math.dist(p, q) for p, q in zip(c["poly"], c["poly"][1:])) for c in own]
             t, way = begin + a * .12, []
             for c, l in zip(own, size):
@@ -165,10 +167,11 @@ class Sheet:
             frames = [(0, at(*way[0][1:]) + ";opacity:0"), (begin * .5, at(*way[0][1:]) + ";opacity:1")] + [(tt, at(x, y) + ";opacity:1" + (";animation-timing-function:cubic-bezier(.5,0,.1,1)" if i == len(way) - 2 else "")) for i, (tt, x, y) in enumerate(way)]
             end = leave or self.T - .7
             frames += [(end, at(ex, ey) + ";opacity:1"), (end + .5, at(ex, ey) + ";opacity:0"), (self.T, at(*way[0][1:]) + ";opacity:0")]
+            edge, tag, word = ("#FFFFFF", "#2B313C", "#FFFFFF") if self.theme == "dark" else ("#8A94A6", "#FFFFFF", "#14171D")
             r, w = self.rule(frames), width(name, 16) + 22
             still = f' transform="translate({n(ex)} {n(ey)})"' + (' opacity="0"' if leave else "")
-            cursors += (f'<g class="{r}"{still}><g transform="scale({self.tag})"><path d="M0 0L5.6 16.5L8.6 9.6L15.5 6.8Z" fill="{ink}" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/>'
-                        f'<rect x="13" y="15" width="{n(w)}" height="27" rx="13.5" fill="{ink}" fill-opacity=".78" stroke="#fff" stroke-opacity=".75" stroke-width="1.2"/>' + text(name, 24, 34, 16, "#fff") + "</g></g>")
+            cursors += (f'<g class="{r}"{still}><g transform="scale({self.tag})"><path d="M0 0L5.6 16.5L8.6 9.6L15.5 6.8Z" fill="{ink}" stroke="{edge}" stroke-width="1.2" stroke-linejoin="round"/>'
+                        f'<rect x="13" y="15" width="{n(w)}" height="27" rx="13.5" fill="{tag}" stroke="{edge}" stroke-opacity=".5" stroke-width="1"/>' + text(name, 24, 34, 16, word) + "</g></g>")
         return lines, cursors
 
     def write(self, path, body, title):
