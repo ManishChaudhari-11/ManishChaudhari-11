@@ -27,6 +27,29 @@ SYSTEMS = {
                     facts=[("30+", "drafts a day"), ("2 days", "per article before")]),
 }
 
+DETAILS = {
+    "interviews": dict(intro="An AI recruitment and interview platform. I'm the lead developer, working with a cross-functional team of 12+.",
+        flow='A candidate talks to the live interview engine, which sends audio and answers to an evaluation service over three queues.',
+        points=['It has run 35,000+ interviews for 10,000+ users across 30+ organizations.', 'Scoring used to block the interview for 2+ minutes. I moved it into its own service behind three queues, so audio and answers are analyzed in parallel and 250+ interviews can run together.', 'The server controls each interview step and saves its state, with proctoring and recording built in.'],
+        stack='LangGraph, FastAPI, React, PostgreSQL, Redis, WebSockets, AWS, Docker'),
+    "sales": dict(intro='A multilingual agent that helps buyers choose from an industrial catalog of 1,500+ products.',
+        flow='The agent checks whether a question has enough detail. If not it asks for the missing specs. If so it queries the catalog and recommends a product.',
+        points=['Accuracy rose from 60–75% to 95%+, validated in user acceptance testing.', 'The agent asks for missing specs, such as phase, head and flow rate, before it recommends anything.', 'Answers come from a structured product catalog that the agent queries with SQL, so the numbers are looked up and not generated.'],
+        stack='SQL agents, tool calling, RAG, semantic chunking, FastAPI, PostgreSQL, OpenAI'),
+    "agents": dict(intro='A scheduled system of seven specialized agents that works through queued development tasks.',
+        flow='Seven agents work in order: analysis, planning, frontend and backend, code review, test writing and test run. A pull request opens at the end.',
+        points=['Each agent has one job, from analysis and planning through to running the tests.', "Every task gets its own branch, so tasks can't interfere with each other.", 'A pull request opens only after the review agent approves and the tests pass.'],
+        stack='Microsoft Agent Framework, multi-agent orchestration, tool calling, Git'),
+    "clinical": dict(intro='A document pipeline and chat platform for healthcare, with separate portals for doctors and patients.',
+        flow='Files arrive securely, scans are read, patient data is redacted, the text is indexed, and chat is limited to one patient.',
+        points=['It processes 100–150 documents a day, each between 1 and 300 pages.', 'Personal and health details are detected and redacted before anything is indexed.', "Search is locked to one patient at a time, so one patient's records stay out of another's chat."],
+        stack='RAG, SuryaOCR, GLiNER, FHIR/HL7, FastAPI, PostgreSQL, Ollama'),
+    "content": dict(intro='An article system that follows trends, writes drafts and publishes on a schedule.',
+        flow='The system finds trends, writes a draft, scores it for SEO, waits for a person to approve it, then publishes.',
+        points=['Turnaround went from about 2 days an article to 30+ drafts a day.', 'A person approves every article before it goes live.', 'I replaced an unreliable LLM formatting step with plain JavaScript, so the output is the same every time.'],
+        stack='n8n, OpenAI, Playwright, FastAPI, Storyblok, Notion API, Docker'),
+}
+
 SKILLS = [("Agents", "LangGraph, LangChain, Microsoft Agent Framework, CrewAI, MCP"), ("Models", "OpenAI, Claude, Gemini, Ollama, Hugging Face, LoRA"),
           ("Memory", "pgvector, Pinecone, Chroma, FAISS, PostgreSQL, Redis"), ("Quality", "RAGAS, Langfuse, Golden test sets, Drift detection"),
           ("Apps", "Python, FastAPI, Django, Flask, React, TypeScript, Java, Spring Boot"), ("Cloud", "AWS, Azure, Docker, GitLab CI/CD, n8n, Prefect")]
@@ -142,14 +165,25 @@ def system(key, theme, mobile):
     sy, ink = SYSTEMS[key], INK[theme]
     nodes, facts, m = sy["nodes"], sy["facts"], len(sy["nodes"])
     w = 640 if mobile else 1280
+    more = DETAILS[key]
+    body_size, step, edge = (30, 41, 50) if mobile else (28, 40, 58)
+    intro = lines_of(more["intro"], body_size, w - edge * 2)
+    points = [lines_of(p, body_size, w - edge * 2 - 30) for p in more["points"]]
+    stack_lines = lines_of(f"Built with {more['stack']}.", body_size, w - edge * 2)
+    head = len(intro) * step
+    tail = sum(len(p) * step + 12 for p in points) + len(stack_lines) * step + 34
     if mobile:
         row, t = (100, 78) if m > 5 else (124, 96)
-        top = 44
-        h = top + row * m + 20 + len(facts) * 136 + 36
+        top = 64 + head
+        below = top + row * m + 20 + len(facts) * 136
+        h = below + tail + 40
         spots = [(102, top + row * (i + .5)) for i in range(m)]
     else:
-        h, t = 600, 104 if m > 5 else 132
-        spots = [(44 + 1192 / m * (i + .5), 168) for i in range(m)]
+        t = 104 if m > 5 else 132
+        off = head + (30 if key == "interviews" else 6)
+        below = off + 362 + 188
+        h = below + tail + 36
+        spots = [(44 + 1192 / m * (i + .5), 168 + off) for i in range(m)]
     s, c = Sheet(w, h, 7, 1.0, 34, 1.5 if mobile else 1.15, theme), Card(theme, w, h, sy["at"])
     c.pane(20, 20, w - 40, h - 40, 40, tint=.10 if c.dark else .34, blur=14)
     line = "#fff" if c.dark else ink
@@ -166,7 +200,7 @@ def system(key, theme, mobile):
         if mobile:
             labels += text(label, x + t / 2 + 30, y + 13, 38, ink)
         else:
-            labels += text(label, x, 308 if key == "interviews" else 282, 22 if m > 5 else (25 if m == 5 else 28), ink, anchor="middle")
+            labels += text(label, x, y + (140 if key == "interviews" else 114), 22 if m > 5 else (25 if m == 5 else 28), ink, anchor="middle")
         if i:
             (x0, y0), half = spots[i - 1], t / 2
             if mobile:
@@ -193,12 +227,18 @@ def system(key, theme, mobile):
         else:
             gap = 20
             fw = (w - 96 - gap * (len(facts) - 1)) / len(facts)
-            x, y, fh = 48 + i * (fw + gap), 362, 188
+            x, y, fh = 48 + i * (fw + gap), 362 + off, 188
             c.pane(x, y, fw, fh, 34)
             figures += text(big, x + 34, y + 98, 80, ink, 800, track=-.03) + text(small, x + 36, y + 148, 29, ink)
+    words = "".join(text(l, edge, 72 + i * step, body_size, ink) for i, l in enumerate(intro))
+    y = below + 52
+    for p in points:
+        words += f'<circle cx="{edge + 7}" cy="{n(y - body_size * .33)}" r="5" fill="{ACCENT[theme]}"/>' + "".join(text(l, edge + 30, y + i * step, body_size, ink) for i, l in enumerate(p))
+        y += len(p) * step + 12
+    words += "".join(text(l, edge, y + 10 + i * step, body_size, ink, 700) for i, l in enumerate(stack_lines))
     s.css.append(".run{animation:run 3.4s cubic-bezier(.5,0,.5,1) infinite}@keyframes run{0%{stroke-dashoffset:0;opacity:0}15%{opacity:1}85%{opacity:1}100%{stroke-dashoffset:-100;opacity:0}}")
     art, cur = s.draft(jobs, .3, 3.6, 4.2, line, leave=5.4)
-    s.write(name(key, theme, mobile), develop(s, c, 4.2) + s.show(wires, 5.4) + s.show(icons, 4.8) + s.show(labels, 5.0) + figures + art + cur, sy["ask"])
+    s.write(name(key, theme, mobile), develop(s, c, 4.2) + s.show(wires, 5.4) + s.show(icons, 4.8) + s.show(labels, 5.0) + figures + words + art + cur, sy["ask"])
 
 
 def still(kind, theme, mobile, c, body, title, radius=30):
